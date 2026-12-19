@@ -128,7 +128,6 @@
             }
         }
     </style>
-    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 </head>
 <body>
 <div class="container">
@@ -157,9 +156,39 @@
             <a href="<%= oldFlights.href %>">Visa tidigare flyg</a>
         <% } %>
     </nav>
-    <div hx-get="<%= refreshFlightsUrl %>" hx-trigger="every 30s">
+    <div id="flights" data-refresh-url="<%= refreshFlightsUrl %>">
         <%- include('./partials/flights.ejs'); %>
     </div>
 </div>
+<script>
+    // Keeps the flights up to date: every 30 seconds while the page is visible, and right
+    // away when returning to it, e.g. after switching apps on a phone
+    (() => {
+        const flights = document.getElementById("flights");
+        const refreshIntervalMillis = 30_000;
+        let refreshedAt = Date.now();
+        const refresh = async () => {
+            refreshedAt = Date.now();
+            try {
+                const response = await fetch(flights.dataset.refreshUrl);
+                if (response.ok) {
+                    flights.innerHTML = await response.text();
+                }
+            } catch {
+                // Offline or flaky Wi-Fi: keep showing the flights we have and retry later
+            }
+        };
+        setInterval(() => {
+            if (!document.hidden) {
+                refresh();
+            }
+        }, refreshIntervalMillis);
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && Date.now() - refreshedAt > refreshIntervalMillis) {
+                refresh();
+            }
+        });
+    })();
+</script>
 </body>
 </html>

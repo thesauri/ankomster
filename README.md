@@ -11,8 +11,9 @@ It also loads blazingly fast on slow in-flight Wi-Fi, thanks to the use of serve
 ## Features
 
 - Arrival and departure times for today's and tomorrow's flights
-- Automatic updates every 30 seconds
-- 29 KB page size, out of which 21 KB is deferred optional [HTMX](https://htmx.org) (I had to try some new tech)
+- Terminal, baggage belt and gate, and pages per terminal at Arlanda
+- Automatic updates every 30 seconds, and right away when returning to the page
+- About 10 KB page size (gzipped) for Arlanda's busiest page, with no external dependencies except analytics
 
 ## Development
 
