@@ -1,5 +1,5 @@
 import {
-  SwedaviaResponse,
+  SwedaviaClientResult,
   SwedaviaResponseSchema,
 } from "./swedavia-flights-client.interface.js";
 import got from "got";
@@ -10,7 +10,7 @@ const get = async (
   airportIata: string,
   mode: "arrivals" | "departures",
   dateYYYYMMDD: string,
-): Promise<SwedaviaResponse> => {
+): Promise<SwedaviaClientResult> => {
   logger.debug(
     { airportIATA: airportIata, mode, dateYYYYMMDD },
     `Fetching ${mode} for ${airportIata} on ${dateYYYYMMDD} from Swedavia`,
@@ -19,7 +19,9 @@ const get = async (
   const response = await swedaviaGot
     .get(`flightinfo/v2/${airportIata}/${mode}/${dateYYYYMMDD}`)
     .json();
-  return SwedaviaResponseSchema.parse(response);
+  const parsed = SwedaviaResponseSchema.parse(response);
+  // Parsing succeeded, so the response is an object with a flights array
+  return { raw: response as { flights: unknown[] }, parsed };
 };
 
 const swedaviaGot = got.extend({

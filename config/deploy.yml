@@ -44,6 +44,7 @@ builder:
 env:
   clear:
     NODE_ENV: production
+    DATABASE_PATH: /usr/src/app/data/swedavia-flights-cache.sqlite3
   secret:
     - SWEDAVIA_API_KEY
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
@@ -59,9 +60,9 @@ env:
 
 # Use a persistent storage volume.
 #
-# volumes:
-#   - "app_storage:/app/storage"
-
+# Keep the database outside the container so the flight history survives deploys
+volumes:
+  - "ankomster_data:/usr/src/app/data"
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
 # version inside the asset_path.

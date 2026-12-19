@@ -14,7 +14,7 @@ const PORT = process.env.PORT || 8080;
 const refreshIntervalMillis = 60 * 1_000;
 const app = express();
 const swedaviaFlightsCache = new SqliteSwedaviaFlightsCache(
-  "swedavia-flights-cache.sqlite3",
+  process.env.DATABASE_PATH || "swedavia-flights-cache.sqlite3",
 );
 const errorController = new ErrorController();
 const airportController = new AirportController(

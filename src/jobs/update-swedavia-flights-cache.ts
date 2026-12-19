@@ -1,14 +1,10 @@
-import {
-  Flight,
-  SqliteSwedaviaFlightsCache,
-} from "../models/sqlite-swedavia-flights-cache.js";
+import { SqliteSwedaviaFlightsCache } from "../models/sqlite-swedavia-flights-cache.js";
 import { logger } from "../utils/logger.js";
 import { SwedaviaFlightsClient } from "../services/swedavia-flights-client.js";
 import {
-  ArrivingFlight,
-  DepartingFlight,
-  SwedaviaResponse,
-} from "../services/swedavia-flights-client.interface.js";
+  mapSwedaviaResponseToFlightLegs,
+  mapSwedaviaResponseToFlights,
+} from "./map-swedavia-flights.js";
 import {
   getCurrentDateInSwedenYYYMMdd,
   getTomorrowsDateInSwedenYYYMMdd,
@@ -52,22 +48,26 @@ export const updateSwedaviaFlightsCache = async (
             { airport, direction, date },
             `Updating cache for ${airport} ${direction} on ${date}`,
           );
-          const rawFlightData = await SwedaviaFlightsClient.get(
+          const response = await SwedaviaFlightsClient.get(
             airport,
             direction,
             date,
           );
-          const flights = mapSwedaviaResponseToFlights(rawFlightData);
+          const flights = mapSwedaviaResponseToFlights(response);
           swedaviaFlightsCache.upsert(
             airport,
             date,
             direction,
             flights,
-            rawFlightData,
+            response.raw,
           );
+          swedaviaFlightsCache.upsertFlightLegs(
+            mapSwedaviaResponseToFlightLegs(airport, direction, response),
+          );
+          const n = response.parsed.flights.length;
           logger.info(
-            { airport, direction, date, n: rawFlightData.flights.length },
-            `Cache updated for ${airport} ${direction} on ${date} (${rawFlightData.flights.length} flights)`,
+            { airport, direction, date, n },
+            `Cache updated for ${airport} ${direction} on ${date} (${n} flights)`,
           );
         } catch (err) {
           logger.error(
@@ -87,71 +87,4 @@ export const updateSwedaviaFlightsCache = async (
     },
     "Cache updated for all airports",
   );
-};
-
-const mapSwedaviaResponseToFlights = (
-  swedaviaResponse: SwedaviaResponse,
-): Flight[] => {
-  if ("to" in swedaviaResponse) {
-    return mapSwedaviaArrivalsToFlights(swedaviaResponse.flights);
-  }
-  return mapSwedaviaDeparturesToFlights(swedaviaResponse.flights);
-};
-
-const mapSwedaviaArrivalsToFlights = (
-  arrivingFlights: ArrivingFlight[],
-): Flight[] => {
-  const flights: Flight[] = [];
-
-  for (const flight of arrivingFlights) {
-    if (
-      flight.arrivalTime === undefined ||
-      flight.arrivalTime.scheduledUtc === undefined ||
-      flight.departureAirportSwedish === undefined ||
-      flight.flightId === undefined ||
-      flight.remarksSwedish === undefined ||
-      flight.locationAndStatus === undefined ||
-      flight.locationAndStatus.flightLegStatus === undefined
-    ) {
-      continue;
-    }
-    flights.push({
-      timestamp: flight.arrivalTime.scheduledUtc,
-      airport: flight.departureAirportSwedish,
-      flightNumber: flight.flightId,
-      remarks: flight.remarksSwedish[0]?.text,
-      flightLegStatus: flight.locationAndStatus.flightLegStatus,
-    });
-  }
-
-  return flights;
-};
-
-const mapSwedaviaDeparturesToFlights = (
-  departingFlights: DepartingFlight[],
-): Flight[] => {
-  const flights: Flight[] = [];
-
-  for (const flight of departingFlights) {
-    if (
-      flight.departureTime === undefined ||
-      flight.departureTime.scheduledUtc === undefined ||
-      flight.arrivalAirportSwedish === undefined ||
-      flight.flightId === undefined ||
-      flight.remarksSwedish === undefined ||
-      flight.locationAndStatus === undefined ||
-      flight.locationAndStatus.flightLegStatus === undefined
-    ) {
-      continue;
-    }
-    flights.push({
-      timestamp: flight.departureTime.scheduledUtc,
-      airport: flight.arrivalAirportSwedish,
-      flightNumber: flight.flightId,
-      remarks: flight.remarksSwedish[0]?.text,
-      flightLegStatus: flight.locationAndStatus.flightLegStatus,
-    });
-  }
-
-  return flights;
 };
