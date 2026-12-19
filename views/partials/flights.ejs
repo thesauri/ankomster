@@ -24,9 +24,15 @@
                    <span itemprop="<%= schemaItemProps.airport %>" itemscope itemtype="https://schema.org/Airport">
                        <span itemprop="name"><%= flight.airport %></span>
                    </span>
+                   <% if (flight.airlineLabel) { %>
+                       <span class="secondary" itemprop="provider" itemscope itemtype="https://schema.org/Airline">
+                           <span itemprop="name"><%= flight.airlineLabel %></span>
+                       </span>
+                   <% } %>
                 </td>
                 <td itemprop="flightNumber"><%= flight.flightNumber %></td>
-                <td itemprop="disambiguatingDescription"><%= flight.remarks || '' %></td>
+                <%# No whitespace between tags here: this cell preserves whitespace, see white-space: pre-wrap %>
+                <td><span itemprop="disambiguatingDescription"><%= flight.remarks || '' %></span><% if (flight.details.length > 0) { %><span class="secondary"><% flight.details.forEach(detail => { %><span class="detail"><span class="short"><%= detail.short %></span><span class="long"><%= detail.long %></span></span> <% }) %></span><% } %></td>
             </tr>
         <% } %>
     <% }); %>

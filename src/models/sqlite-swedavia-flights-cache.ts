@@ -174,6 +174,8 @@ const FlightSchema = z.object({
   terminal: z.string().optional(),
   gate: z.string().optional(),
   baggageClaimUnit: z.string().optional(),
+  firstBagTimestamp: z.string().optional(),
+  lastBagTimestamp: z.string().optional(),
   codeShares: z.array(z.string()).optional(),
   diIndicator: z.string().optional(),
 });

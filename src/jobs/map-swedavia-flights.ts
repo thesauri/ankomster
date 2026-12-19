@@ -27,6 +27,8 @@ export const mapSwedaviaResponseToFlights = ({
           estimatedTimestamp: flight.arrivalTime?.estimatedUtc,
           actualTimestamp: flight.arrivalTime?.actualUtc,
           baggageClaimUnit: flight.baggage?.baggageClaimUnit,
+          firstBagTimestamp: flight.baggage?.firstBagUtc,
+          lastBagTimestamp: flight.baggage?.lastBagUtc,
         }),
       ];
     });

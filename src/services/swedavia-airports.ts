@@ -8,11 +8,16 @@ const getAllAirports = (): { iataCode: string; name: string }[] => {
 };
 const getName = (iataCode: SwedaviaAirports) => namesByIataCode[iataCode];
 const getShortName = (iataCode: SwedaviaAirports) => shortNamesByIataCode[iataCode];
+// Terminal numbers for airports with more than one terminal. At the other airports all
+// flights use the same terminal, so it is not worth showing.
+const getTerminals = (iataCode: SwedaviaAirports): string[] =>
+  terminalsByIataCode[iataCode] ?? [];
 
 export const SwedaviaAirports = {
   getAllAirports,
   getName,
   getShortName,
+  getTerminals,
 };
 
 export const SwedaviaAirportsSchema = z.union([
@@ -53,4 +58,8 @@ const shortNamesByIataCode: Record<SwedaviaAirports, string> = {
   VBY: "Visby",
   RNB: "Ronneby",
   KRN: "Kiruna",
+};
+
+const terminalsByIataCode: Partial<Record<SwedaviaAirports, string[]>> = {
+  ARN: ["2", "5"],
 };

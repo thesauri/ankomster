@@ -127,6 +127,8 @@ describe("mapSwedaviaResponseToFlights", () => {
       terminal: "T5",
       gate: "E10",
       baggageClaimUnit: "5",
+      firstBagTimestamp: "2026-12-19T16:00:06Z",
+      lastBagTimestamp: "2026-12-19T16:19:33Z",
       codeShares: ["DL9540", "SK6631"],
       diIndicator: "S",
     });

@@ -4,10 +4,14 @@ import {
 } from "../services/swedavia-airports.js";
 import { z } from "zod";
 import { Request, Response } from "express";
-import { SqliteSwedaviaFlightsCache } from "../models/sqlite-swedavia-flights-cache.js";
+import {
+  Flight,
+  SqliteSwedaviaFlightsCache,
+} from "../models/sqlite-swedavia-flights-cache.js";
 import { formatInTimeZone } from "date-fns-tz";
 import { sv } from "date-fns/locale";
 import { ErrorController } from "./error-controller.js";
+import { getAirlineLabel, getFlightDetails } from "./flight-details.js";
 import {
   getCurrentDateInSwedenYYYMMdd,
   getTomorrowsDateInSwedenYYYMMdd,
@@ -219,13 +223,20 @@ export class AirportController {
       tomorrowsDateAsDagenDenXMonth.charAt(0).toUpperCase() +
       tomorrowsDateAsDagenDenXMonth.slice(1);
 
+    const showTerminal = SwedaviaAirports.getTerminals(iataCode).length > 0;
+    const toRow = (flight: Flight) => ({
+      ...flight,
+      airlineLabel: getAirlineLabel(flight.airline),
+      details: getFlightDetails(flight, direction, showTerminal),
+    });
+
     return [
-      ...flightsToday,
+      ...flightsToday.map(toRow),
       {
         type: "divider",
         text: capitalizedTomorrowsDate,
       },
-      ...flightsTomorrow,
+      ...flightsTomorrow.map(toRow),
     ].filter(
       (departure) =>
         "type" in departure ||

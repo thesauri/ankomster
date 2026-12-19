@@ -65,11 +65,35 @@
         th:nth-child(1), td:nth-child(1),
         th:nth-child(2), td:nth-child(2),
         th:nth-child(3), td:nth-child(3) {
-            padding-right: 1rem;
+            padding-right: 0.5rem;
+        }
+
+        /* Less padding on the smallest phones keeps the table from overflowing */
+        @media (min-width: 360px) {
+            th:nth-child(1), td:nth-child(1),
+            th:nth-child(2), td:nth-child(2),
+            th:nth-child(3), td:nth-child(3) {
+                padding-right: 1rem;
+            }
         }
 
         th:nth-child(4), td:nth-child(4) {
             white-space: pre-wrap;
+        }
+
+        .secondary {
+            display: block;
+            margin-top: 0.125rem;
+            font-size: 0.875em;
+            color: var(--muted);
+        }
+
+        .detail {
+            margin-right: 0.5em;
+        }
+
+        .long {
+            display: none;
         }
 
         thead tr, tbody tr:nth-child(even) {
@@ -79,6 +103,14 @@
         @media (min-width: 500px) {
             table {
                 font-size: 1rem;
+            }
+
+            .short {
+                display: none;
+            }
+
+            .long {
+                display: inline;
             }
         }
 
