@@ -96,6 +96,105 @@ describe("get", () => {
   })
 });
 
+describe("terminal pages", () => {
+  const errorController = new ErrorController();
+
+  const renderAirportPage = async (params: Record<string, string>) => {
+    const flightsCache = new SqliteSwedaviaFlightsCache(
+      await getTemporarySqliteFilePath(),
+    );
+    const today = getCurrentDateInSwedenYYYMMdd();
+    flightsCache.upsert(
+      "ARN",
+      today,
+      "arrivals",
+      [
+        {
+          timestamp: `${today}T00:00:00.000Z`,
+          airport: "Helsingfors",
+          flightNumber: "AY809",
+          flightLegStatus: "SCH",
+          terminal: "T2",
+        },
+        {
+          timestamp: `${today}T00:05:00.000Z`,
+          airport: "Amsterdam",
+          flightNumber: "KL1223",
+          flightLegStatus: "SCH",
+          terminal: "T5",
+        },
+      ],
+      "",
+    );
+    const response = {
+      setHeader: vi.fn(),
+      render: vi.fn(),
+      status: vi.fn().mockReturnThis(),
+    } as unknown as Response;
+    await new AirportController(flightsCache, errorController).get(
+      { params, query: { filter: "all" } } as unknown as Request,
+      response,
+    );
+    return response;
+  };
+
+  test("shows only the flights of the terminal", async () => {
+    const response = await renderAirportPage({
+      iataCode: "ARN",
+      terminal: "5",
+    });
+
+    const [, locals] = vi.mocked(response.render).mock.calls[0];
+    expect(locals).toMatchObject({
+      canonicalUrl: "https://ankomster.nu/airports/ARN/terminal/5",
+      pageTitle:
+        "Ankommande flyg Arlanda terminal 5 – idag och imorgon | ankomster.nu",
+      refreshFlightsUrl:
+        "/airports/ARN/flights?direction=arrivals&filter=all&terminal=5",
+    });
+    const flightNumbers = (locals as unknown as { flights: { flightNumber?: string }[] })
+      .flights.flatMap(({ flightNumber }) => flightNumber ?? []);
+    expect(flightNumbers).toEqual(["KL1223"]);
+  });
+
+  test("links to the other terminals", async () => {
+    const response = await renderAirportPage({
+      iataCode: "ARN",
+      direction: "departures",
+      terminal: "2",
+    });
+
+    expect(response.render).toHaveBeenCalledWith(
+      "airport",
+      expect.objectContaining({
+        terminalLinks: [
+          { label: "Alla", href: "/airports/ARN/departures", current: false },
+          {
+            label: "Terminal 2",
+            href: "/airports/ARN/departures/terminal/2",
+            current: true,
+          },
+          {
+            label: "Terminal 5",
+            href: "/airports/ARN/departures/terminal/5",
+            current: false,
+          },
+        ],
+      }),
+    );
+  });
+
+  test.each([
+    ["ARN", "9"],
+    ["GOT", "1"],
+  ])("returns 404 for %s terminal %s", async (iataCode, terminal) => {
+    const response = await renderAirportPage({ iataCode, terminal });
+
+    expect(response.status).toHaveBeenCalledWith(404);
+    expect(response.render).toHaveBeenCalledWith("404");
+  });
+});
+
 const getTemporarySqliteFilePath = async () => {
   const randomTmpDirectory = await mkdtemp(
     join(tmpdir(), "airport-controller-test-"),

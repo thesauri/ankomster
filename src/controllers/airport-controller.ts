@@ -79,15 +79,19 @@ export class AirportController {
       .object({
         iataCode: SwedaviaAirportsSchema,
         direction: DirectionSchema,
+        terminal: z.string().optional(),
       })
       .safeParse(req.params);
 
-    if (!params.success) {
+    if (
+      !params.success ||
+      !isValidTerminal(params.data.iataCode, params.data.terminal)
+    ) {
       this.errorController.status404NotFound(req, res);
       return;
     }
 
-    const { iataCode, direction } = params.data;
+    const { iataCode, direction, terminal } = params.data;
 
     const { filter } = z
       .object({
@@ -95,7 +99,12 @@ export class AirportController {
       })
       .parse(req.query);
 
-    const flights = this.getFlightsForAirport(iataCode, direction, filter);
+    const flights = this.getFlightsForAirport(
+      iataCode,
+      direction,
+      filter,
+      terminal,
+    );
 
     const homeHref = direction === "arrivals" ? "/" : "/?direction=departures";
 
@@ -103,41 +112,64 @@ export class AirportController {
     const switchDirection =
       direction === "arrivals"
         ? {
-          label: "Se avgångar",
-          href: `/airports/${iataCode}/departures`,
-        }
+            label: "Se avgångar",
+            href: getAirportPath(iataCode, "departures", terminal),
+          }
         : {
-          label: "Se ankomster",
-          href: `/airports/${iataCode}`,
-        };
+            label: "Se ankomster",
+            href: getAirportPath(iataCode, "arrivals", terminal),
+          };
     const oldFlights =
       filter !== "all"
         ? {
-          href: `?filter=all`,
-        }
+            href: `?filter=all`,
+          }
         : undefined;
 
-    const refreshFlightsUrl = `/airports/${iataCode}/flights?direction=${direction}&filter=${filter}`;
+    const terminalQuery = terminal ? `&terminal=${terminal}` : "";
+    const refreshFlightsUrl = `/airports/${iataCode}/flights?direction=${direction}&filter=${filter}${terminalQuery}`;
 
     const schemaItemProps = getSchemaItemProps(direction);
 
     const airportName = SwedaviaAirports.getName(iataCode);
     const airportShortName = SwedaviaAirports.getShortName(iataCode);
     const directionWord = direction === "arrivals" ? "Ankomster" : "Avgångar";
-    const pageTitle = `${directionWord} ${airportShortName} (${iataCode}) – idag och imorgon | ankomster.nu`;
+    const pageTitle = terminal
+      ? `${direction === "arrivals" ? "Ankommande flyg" : "Avgångar"} ${airportShortName} terminal ${terminal} – idag och imorgon | ankomster.nu`
+      : `${directionWord} ${airportShortName} (${iataCode}) – idag och imorgon | ankomster.nu`;
 
-    const metaDescription = getMetaDescription(iataCode, airportName, direction);
+    const metaDescription = getMetaDescription(
+      iataCode,
+      airportName,
+      direction,
+      terminal,
+    );
 
-    const canonicalUrl =
-      direction === "departures"
-        ? `https://ankomster.nu/airports/${iataCode}/departures`
-        : `https://ankomster.nu/airports/${iataCode}`;
+    const canonicalUrl = `https://ankomster.nu${getAirportPath(iataCode, direction, terminal)}`;
+
+    const terminals = SwedaviaAirports.getTerminals(iataCode);
+    const terminalLinks =
+      terminals.length > 0
+        ? [
+            {
+              label: "Alla",
+              href: getAirportPath(iataCode, direction),
+              current: terminal === undefined,
+            },
+            ...terminals.map((t) => ({
+              label: `Terminal ${t}`,
+              href: getAirportPath(iataCode, direction, t),
+              current: terminal === t,
+            })),
+          ]
+        : [];
 
     res.setHeader("Cache-Control", "public, max-age=30");
 
     res.render("airport", {
       airportCode: params,
       airportName,
+      terminalLinks,
       homeHref,
       flights,
       oldFlights,
@@ -166,14 +198,25 @@ export class AirportController {
 
       const { iataCode: iataCode } = params.data;
 
-      const { direction, filter } = z
+      const { direction, filter, terminal } = z
         .object({
           direction: DirectionSchema,
           filter: FilterSchema,
+          terminal: z.string().optional(),
         })
         .parse(req.query);
 
-      const flights = this.getFlightsForAirport(iataCode, direction, filter);
+      if (!isValidTerminal(iataCode, terminal)) {
+        this.errorController.status404NotFound(req, res);
+        return;
+      }
+
+      const flights = this.getFlightsForAirport(
+        iataCode,
+        direction,
+        filter,
+        terminal,
+      );
       const schemaItemProps = getSchemaItemProps(direction);
 
       // This is refreshed every 30 seconds by the frontend, use half the time to avoid
@@ -194,6 +237,7 @@ export class AirportController {
     iataCode: SwedaviaAirports,
     direction: Direction,
     filter: Filter,
+    terminal?: string,
   ) {
     const currentDateInSweden = getCurrentDateInSwedenYYYMMdd();
     const tomorrowsDateInSweden = getTomorrowsDateInSwedenYYYMMdd();
@@ -223,7 +267,11 @@ export class AirportController {
       tomorrowsDateAsDagenDenXMonth.charAt(0).toUpperCase() +
       tomorrowsDateAsDagenDenXMonth.slice(1);
 
-    const showTerminal = SwedaviaAirports.getTerminals(iataCode).length > 0;
+    // Only worth showing at airports with several terminals, unless the page already
+    // shows a single terminal
+    const showTerminal =
+      terminal === undefined &&
+      SwedaviaAirports.getTerminals(iataCode).length > 0;
     const toRow = (flight: Flight) => ({
       ...flight,
       airlineLabel: getAirlineLabel(flight.airline),
@@ -241,7 +289,8 @@ export class AirportController {
       (departure) =>
         "type" in departure ||
         (departure.flightLegStatus !== "DEL" &&
-          new Date(departure.timestamp).getTime() > cutOffTime),
+          new Date(departure.timestamp).getTime() > cutOffTime &&
+          (terminal === undefined || departure.terminal === `T${terminal}`)),
     );
   }
 }
@@ -271,12 +320,35 @@ const getMetaDescription = (
   iataCode: SwedaviaAirports,
   airportName: string,
   direction: Direction,
+  terminal?: string,
 ) => {
   const flightWord = direction === "arrivals" ? "Ankommande" : "Avgående";
   const preposition = direction === "arrivals" ? "till" : "från";
   const timesWord = direction === "arrivals" ? "ankomsttider" : "avgångstider";
+  if (terminal) {
+    const detailsWord = direction === "arrivals" ? "bagageband" : "gate";
+    return `${flightWord} flyg ${preposition} ${airportName} terminal ${terminal} idag och imorgon, med ${detailsWord} och status. Uppdateras automatiskt – utan annonser.`;
+  }
   if (iataCode === "ARN") {
     return `${flightWord} flyg ${preposition} Stockholm Arlanda (ARN) idag och imorgon, alla terminaler inkl. terminal 5. Uppdateras automatiskt – utan annonser.`;
   }
   return `${flightWord} flyg ${preposition} ${airportName} (${iataCode}) idag och imorgon. Uppdateras automatiskt – live ${timesWord} utan annonser.`;
 };
+
+// The canonical path of an airport page, e.g. /airports/ARN/departures/terminal/5
+export const getAirportPath = (
+  iataCode: SwedaviaAirports,
+  direction: Direction,
+  terminal?: string,
+) => {
+  const directionPath = direction === "departures" ? "/departures" : "";
+  const terminalPath = terminal ? `/terminal/${terminal}` : "";
+  return `/airports/${iataCode}${directionPath}${terminalPath}`;
+};
+
+const isValidTerminal = (
+  iataCode: SwedaviaAirports,
+  terminal: string | undefined,
+) =>
+  terminal === undefined ||
+  SwedaviaAirports.getTerminals(iataCode).includes(terminal);

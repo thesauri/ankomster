@@ -50,10 +50,23 @@ describe("SitemapController", () => {
     }
   });
 
-  test("lists one URL per airport per direction plus two home URLs", () => {
+  test("includes Arlanda's terminals in both directions", () => {
+    const { body } = render();
+    for (const terminal of ["2", "5"]) {
+      expect(body).toContain(
+        `<loc>https://ankomster.nu/airports/ARN/terminal/${terminal}</loc>`,
+      );
+      expect(body).toContain(
+        `<loc>https://ankomster.nu/airports/ARN/departures/terminal/${terminal}</loc>`,
+      );
+    }
+  });
+
+  test("lists one URL per airport and terminal per direction plus two home URLs", () => {
     const { body } = render();
     const count = (body.match(/<loc>/g) ?? []).length;
     const airportCount = SwedaviaAirports.getAllAirports().length;
-    expect(count).toBe(2 + airportCount * 2);
+    const arlandaTerminalCount = 2;
+    expect(count).toBe(2 + (airportCount + arlandaTerminalCount) * 2);
   });
 });

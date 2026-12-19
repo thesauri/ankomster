@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
-import { SwedaviaAirports } from "../services/swedavia-airports.js";
+import {
+  SwedaviaAirports,
+  type SwedaviaAirports as SwedaviaAirportCode,
+} from "../services/swedavia-airports.js";
 
 const BASE_URL = "https://ankomster.nu";
 
@@ -11,6 +14,12 @@ export class SitemapController {
       ...SwedaviaAirports.getAllAirports().flatMap(({ iataCode }) => [
         `${BASE_URL}/airports/${iataCode}`,
         `${BASE_URL}/airports/${iataCode}/departures`,
+        ...SwedaviaAirports.getTerminals(
+          iataCode as SwedaviaAirportCode,
+        ).flatMap((terminal) => [
+          `${BASE_URL}/airports/${iataCode}/terminal/${terminal}`,
+          `${BASE_URL}/airports/${iataCode}/departures/terminal/${terminal}`,
+        ]),
       ]),
     ];
 
