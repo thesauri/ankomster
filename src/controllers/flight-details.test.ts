@@ -24,6 +24,14 @@ describe("getFlightDetails", () => {
     ]);
   });
 
+  test("shows the details in English", () => {
+    expect(getFlightDetails(flight, "arrivals", true, "en")).toEqual([
+      { short: "T5", long: `Terminal${NBSP}5` },
+      { short: `Belt${NBSP}5`, long: `Baggage${NBSP}belt${NBSP}5` },
+      { short: `Last${NBSP}bag`, long: "Last bag 17:19" },
+    ]);
+  });
+
   test("shows the first bag until the last bag is out", () => {
     const details = getFlightDetails(
       { ...flight, lastBagTimestamp: undefined },

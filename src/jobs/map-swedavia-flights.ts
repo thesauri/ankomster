@@ -15,6 +15,7 @@ export const mapSwedaviaResponseToFlights = ({
       const flightWithoutTime = mapCommonFields(
         flight,
         flight.departureAirportSwedish,
+        flight.departureAirportEnglish,
       );
       const scheduled = flight.arrivalTime?.scheduledUtc;
       if (flightWithoutTime === undefined || scheduled === undefined) {
@@ -37,6 +38,7 @@ export const mapSwedaviaResponseToFlights = ({
     const flightWithoutTime = mapCommonFields(
       flight,
       flight.arrivalAirportSwedish,
+      flight.arrivalAirportEnglish,
     );
     const scheduled = flight.departureTime?.scheduledUtc;
     if (flightWithoutTime === undefined || scheduled === undefined) {
@@ -56,6 +58,7 @@ export const mapSwedaviaResponseToFlights = ({
 const mapCommonFields = (
   flight: ArrivingFlight | DepartingFlight,
   otherAirport: string | undefined,
+  otherAirportEnglish: string | undefined,
 ): Omit<Flight, "timestamp"> | undefined => {
   const flightLegStatus = flight.locationAndStatus?.flightLegStatus;
   if (
@@ -68,8 +71,10 @@ const mapCommonFields = (
   }
   return {
     airport: otherAirport,
+    airportEnglish: otherAirportEnglish,
     flightNumber: flight.flightId,
     remarks: flight.remarksSwedish[0]?.text,
+    remarksEnglish: flight.remarksEnglish?.[0]?.text,
     flightLegStatus,
     airline: flight.airlineOperator?.name,
     terminal: flight.locationAndStatus?.terminal,

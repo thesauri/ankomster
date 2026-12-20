@@ -12,6 +12,7 @@ It also loads blazingly fast on slow in-flight Wi-Fi, thanks to the use of serve
 
 - Arrival and departure times for today's and tomorrow's flights
 - Terminal, baggage belt and gate, and pages per terminal at Arlanda
+- Every page in English too, under /en, e.g. /en/airports/GOT
 - Automatic updates every 30 seconds, and right away when returning to the page
 - About 10 KB page size (gzipped) for Arlanda's busiest page, with no external dependencies except analytics
 

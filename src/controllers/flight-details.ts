@@ -1,4 +1,5 @@
 import { Flight } from "../models/sqlite-swedavia-flights-cache.js";
+import { Language, strings } from "../i18n.js";
 
 // A detail is shown in a short form on narrow screens and a long form on wider ones,
 // so that the flights table never needs horizontal scrolling on a phone. Short labels
@@ -13,7 +14,9 @@ export const getFlightDetails = (
   flight: Flight,
   direction: Direction,
   showTerminal: boolean,
+  language: Language = "sv",
 ): FlightDetail[] => {
+  const t = strings[language];
   const details: FlightDetail[] = [];
 
   const terminal = flight.terminal?.replace(/^T/, "");
@@ -24,20 +27,20 @@ export const getFlightDetails = (
   if (direction === "arrivals") {
     if (flight.baggageClaimUnit) {
       details.push({
-        short: `Band${NBSP}${flight.baggageClaimUnit}`,
-        long: `Bagageband${NBSP}${flight.baggageClaimUnit}`,
+        short: `${t.belt.short}${NBSP}${flight.baggageClaimUnit}`,
+        long: `${t.belt.long.replace(" ", NBSP)}${NBSP}${flight.baggageClaimUnit}`,
       });
     }
     if (flight.lastBagTimestamp) {
       // Like on the boards at the airports, phones only show that the last bag is out
       details.push({
-        short: `Sista${NBSP}bagage`,
-        long: `Sista bagage ${formatTime(flight.lastBagTimestamp)}`,
+        short: t.lastBag.replace(" ", NBSP),
+        long: `${t.lastBag} ${formatTime(flight.lastBagTimestamp)}`,
       });
     } else if (flight.firstBagTimestamp) {
       details.push({
-        short: `Första${NBSP}bagage`,
-        long: `Första bagage ${formatTime(flight.firstBagTimestamp)}`,
+        short: t.firstBag.replace(" ", NBSP),
+        long: `${t.firstBag} ${formatTime(flight.firstBagTimestamp)}`,
       });
     }
   } else if (flight.gate) {

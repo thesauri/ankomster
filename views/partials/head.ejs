@@ -2,3 +2,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script defer data-domain="ankomster.nu" src="https://analytics.berggren.dev/js/script.js"></script>
 <meta name="theme-color" content="#0f1a41">
+<% if (typeof alternateUrls !== 'undefined') { %>
+<% alternateUrls.forEach(alternate => { %>
+<link rel="alternate" hreflang="<%= alternate.hreflang %>" href="<%= alternate.href %>">
+<% }); %>
+<% } %>

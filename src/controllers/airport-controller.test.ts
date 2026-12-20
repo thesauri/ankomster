@@ -195,6 +195,117 @@ describe("terminal pages", () => {
   });
 });
 
+describe("English pages", () => {
+  const errorController = new ErrorController();
+
+  const renderEnglishAirportPage = async (params: Record<string, string>) => {
+    const flightsCache = new SqliteSwedaviaFlightsCache(
+      await getTemporarySqliteFilePath(),
+    );
+    const today = getCurrentDateInSwedenYYYMMdd();
+    flightsCache.upsert(
+      "ARN",
+      today,
+      "arrivals",
+      [
+        {
+          timestamp: `${today}T00:00:00.000Z`,
+          airport: "Helsingfors",
+          airportEnglish: "Helsinki",
+          flightNumber: "AY809",
+          remarks: "Landat 01:58",
+          remarksEnglish: "Landed 01:58",
+          flightLegStatus: "LAN",
+          terminal: "T2",
+          baggageClaimUnit: "2",
+        },
+      ],
+      "",
+    );
+    const response = {
+      setHeader: vi.fn(),
+      render: vi.fn(),
+      status: vi.fn().mockReturnThis(),
+    } as unknown as Response;
+    await new AirportController(flightsCache, errorController).get(
+      { baseUrl: "/en", params, query: { filter: "all" } } as unknown as Request,
+      response,
+    );
+    const [, locals] = vi.mocked(response.render).mock.calls[0];
+    return locals as unknown as Record<string, unknown>;
+  };
+
+  test("shows the flights in English", async () => {
+    const locals = await renderEnglishAirportPage({ iataCode: "ARN" });
+
+    expect(locals).toMatchObject({
+      language: "en",
+      pageTitle:
+        "Arlanda Airport Arrivals (ARN) – Today & Tomorrow | ankomster.nu",
+      canonicalUrl: "https://ankomster.nu/en/airports/ARN",
+      refreshFlightsUrl: "/en/airports/ARN/flights?direction=arrivals&filter=all",
+      homeHref: "/en",
+      switchDirection: {
+        label: "See departures",
+        href: "/en/airports/ARN/departures",
+      },
+    });
+    expect(locals.flights).toContainEqual(
+      expect.objectContaining({
+        airport: "Helsinki",
+        remarks: "Landed 01:58",
+        details: [
+          { short: "T2", long: "Terminal\u00a02" },
+          { short: "Belt\u00a02", long: "Baggage\u00a0belt\u00a02" },
+        ],
+      }),
+    );
+  });
+
+  test("links the Swedish and English versions of a page to each other", async () => {
+    const locals = await renderEnglishAirportPage({
+      iataCode: "ARN",
+      direction: "departures",
+      terminal: "5",
+    });
+
+    expect(locals).toMatchObject({
+      pageTitle:
+        "Arlanda Terminal 5 Departures – Today & Tomorrow | ankomster.nu",
+      alternateUrls: [
+        {
+          hreflang: "sv",
+          href: "https://ankomster.nu/airports/ARN/departures/terminal/5",
+        },
+        {
+          hreflang: "en",
+          href: "https://ankomster.nu/en/airports/ARN/departures/terminal/5",
+        },
+        {
+          hreflang: "x-default",
+          href: "https://ankomster.nu/airports/ARN/departures/terminal/5",
+        },
+      ],
+      languageLinks: [
+        {
+          language: "sv",
+          code: "SV",
+          label: "På svenska",
+          href: "/airports/ARN/departures/terminal/5",
+          current: false,
+        },
+        {
+          language: "en",
+          code: "EN",
+          label: "In English",
+          href: "/en/airports/ARN/departures/terminal/5",
+          current: true,
+        },
+      ],
+    });
+  });
+});
+
 const getTemporarySqliteFilePath = async () => {
   const randomTmpDirectory = await mkdtemp(
     join(tmpdir(), "airport-controller-test-"),

@@ -165,8 +165,10 @@ export class SqliteSwedaviaFlightsCache {
 const FlightSchema = z.object({
   timestamp: z.string(),
   airport: z.string(),
+  airportEnglish: z.string().optional(),
   flightNumber: z.string(),
   remarks: z.string().optional(),
+  remarksEnglish: z.string().optional(),
   flightLegStatus: z.string(),
   estimatedTimestamp: z.string().optional(),
   actualTimestamp: z.string().optional(),

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="<%= language %>">
 <head>
     <%- include('./partials/head'); %>
     <%- include('./partials/reset'); %>
@@ -131,13 +131,14 @@
 </head>
 <body>
 <div class="container">
+    <%- include('partials/language'); %>
     <div class="title">
         <h1><%= title %></h1>
         <a href="<%= switchDirection.href %>"><%= switchDirection.label %></a>
     </div>
     <nav>
         <ol>
-            <li><a href="<%= homeHref %>">Flygplatser</a></li>
+            <li><a href="<%= homeHref %>"><%= t.airports %></a></li>
             <li>></li>
             <li><%= airportName %></li>
         </ol>
@@ -153,7 +154,7 @@
             </ul>
         <% } %>
         <% if (oldFlights) { %>
-            <a href="<%= oldFlights.href %>">Visa tidigare flyg</a>
+            <a href="<%= oldFlights.href %>"><%= t.showEarlierFlights %></a>
         <% } %>
     </nav>
     <div id="flights" data-refresh-url="<%= refreshFlightsUrl %>">

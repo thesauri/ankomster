@@ -37,16 +37,19 @@ app.use(redirectionController.redirectLegacyAirportUrls);
 app.get("/sitemap.xml", sitemapController.get);
 app.get("/robots.txt", robotsController.get);
 
-app.get("/", airportController.all);
-
-app.get("/airports/:iataCode", airportController.get);
-app.get("/airports/:iataCode/flights", airportController.flights);
-app.get("/airports/:iataCode/:direction", airportController.get);
-app.get("/airports/:iataCode/terminal/:terminal", airportController.get);
-app.get(
+// The same pages in Swedish and, under /en, in English
+const pages = express.Router();
+pages.get("/", airportController.all);
+pages.get("/airports/:iataCode", airportController.get);
+pages.get("/airports/:iataCode/flights", airportController.flights);
+pages.get("/airports/:iataCode/:direction", airportController.get);
+pages.get("/airports/:iataCode/terminal/:terminal", airportController.get);
+pages.get(
   "/airports/:iataCode/:direction/terminal/:terminal",
   airportController.get,
 );
+app.use("/en", pages);
+app.use(pages);
 
 app.get("/up", (_, res) => {
   res.send("I'm up!");

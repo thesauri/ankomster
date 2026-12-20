@@ -1,0 +1,11 @@
+<%# The language switch in the top right corner, e.g. "SV | EN" with the current language in bold %>
+<div class="language">
+    <% languageLinks.forEach((link, index) => { %>
+        <% if (index > 0) { %><span aria-hidden="true">|</span><% } %>
+        <% if (link.current) { %>
+            <span class="current" lang="<%= link.language %>" aria-label="<%= link.label %>"><%= link.code %></span>
+        <% } else { %>
+            <a href="<%= link.href %>" hreflang="<%= link.language %>" lang="<%= link.language %>" aria-label="<%= link.label %>"><%= link.code %></a>
+        <% } %>
+    <% }); %>
+</div>

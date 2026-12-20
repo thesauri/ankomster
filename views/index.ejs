@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="<%= language %>">
 <head>
     <%- include('./partials/head'); %>
     <%- include('./partials/reset'); %>
     <%- include('./partials/styles'); %>
-    <meta name="description" content="Live ankomst- och avgångstider för Swedavias flygplatser i Sverige. Uppdateras varje minut. Inga annonser - endast aktuell flyginformation.">
+    <meta name="description" content="<%= t.homeDescription %>">
     <link rel="canonical" href="<%= canonicalUrl %>">
     <style>
         ul {
@@ -19,6 +19,7 @@
 </head>
 <body>
 <div class="container">
+    <%- include('partials/language'); %>
     <h1><%= title %></h1>
     <ul>
         <% airports.forEach((airport) => { %>

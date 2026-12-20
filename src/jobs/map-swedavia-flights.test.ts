@@ -120,8 +120,10 @@ describe("mapSwedaviaResponseToFlights", () => {
       estimatedTimestamp: "2026-12-19T15:33:30Z",
       actualTimestamp: "2026-12-19T15:33:55Z",
       airport: "Amsterdam",
+      airportEnglish: "Amsterdam",
       flightNumber: "KL1223",
       remarks: "Landat 16:33",
+      remarksEnglish: "Landed 16:33",
       flightLegStatus: "LAN",
       airline: "KLM",
       terminal: "T5",
@@ -133,7 +135,12 @@ describe("mapSwedaviaResponseToFlights", () => {
       diIndicator: "S",
     });
     expect(scheduled).not.toHaveProperty("estimatedTimestamp");
-    expect(scheduled).toMatchObject({ terminal: "T2", baggageClaimUnit: "2" });
+    expect(scheduled).toMatchObject({
+      airport: "Helsingfors",
+      airportEnglish: "Helsinki",
+      terminal: "T2",
+      baggageClaimUnit: "2",
+    });
   });
 
   test("maps departure details", () => {

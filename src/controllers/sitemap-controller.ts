@@ -8,19 +8,27 @@ const BASE_URL = "https://ankomster.nu";
 
 export class SitemapController {
   get = (_req: Request, res: Response): void => {
-    const urls = [
-      `${BASE_URL}/`,
-      `${BASE_URL}/?direction=departures`,
+    const paths = [
+      "/",
+      "/?direction=departures",
       ...SwedaviaAirports.getAllAirports().flatMap(({ iataCode }) => [
-        `${BASE_URL}/airports/${iataCode}`,
-        `${BASE_URL}/airports/${iataCode}/departures`,
+        `/airports/${iataCode}`,
+        `/airports/${iataCode}/departures`,
         ...SwedaviaAirports.getTerminals(
           iataCode as SwedaviaAirportCode,
         ).flatMap((terminal) => [
-          `${BASE_URL}/airports/${iataCode}/terminal/${terminal}`,
-          `${BASE_URL}/airports/${iataCode}/departures/terminal/${terminal}`,
+          `/airports/${iataCode}/terminal/${terminal}`,
+          `/airports/${iataCode}/departures/terminal/${terminal}`,
         ]),
       ]),
+    ];
+    // Every page also exists in English under /en, e.g. /en/airports/GOT
+    const urls = [
+      ...paths.map((path) => `${BASE_URL}${path}`),
+      ...paths.map(
+        (path) =>
+          `${BASE_URL}/en${path === "/" ? "" : path.replace(/^\/\?/, "?")}`,
+      ),
     ];
 
     const xml = [
