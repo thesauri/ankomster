@@ -10,7 +10,7 @@ export class SitemapController {
   get = (_req: Request, res: Response): void => {
     const paths = [
       "/",
-      "/?direction=departures",
+      "/departures",
       ...SwedaviaAirports.getAllAirports().flatMap(({ iataCode }) => [
         `/airports/${iataCode}`,
         `/airports/${iataCode}/departures`,
@@ -25,10 +25,7 @@ export class SitemapController {
     // Every page also exists in English under /en, e.g. /en/airports/GOT
     const urls = [
       ...paths.map((path) => `${BASE_URL}${path}`),
-      ...paths.map(
-        (path) =>
-          `${BASE_URL}/en${path === "/" ? "" : path.replace(/^\/\?/, "?")}`,
-      ),
+      ...paths.map((path) => `${BASE_URL}/en${path === "/" ? "" : path}`),
     ];
 
     const xml = [

@@ -44,10 +44,15 @@ export class AirportController {
 
   all(req: Request, res: Response): void {
     const language = getLanguage(req);
+    // The departures used to be at /?direction=departures, which search engines and
+    // bookmarks may still have
+    if (req.query.direction === "departures") {
+      res.redirect(301, getHomePath("departures", language));
+      return;
+    }
     const t = strings[language];
-    const { direction } = z
-      .object({ direction: DirectionSchema })
-      .parse(req.query);
+    const direction: Direction =
+      req.path === "/departures" ? "departures" : "arrivals";
     const title = t[direction];
     const airports = SwedaviaAirports.getAllAirports().map(
       ({ iataCode, name }) => ({
@@ -430,12 +435,11 @@ const getMetaDescription = (
   return `${flights} idag och imorgon, live med ${details} och förseningar. Uppdateras varje minut, utan annonser.`;
 };
 
-// The path of the home page, e.g. /en?direction=departures
-const getHomePath = (direction: Direction, language: Language) => {
-  const directionQuery =
-    direction === "departures" ? "?direction=departures" : "";
-  return `${getPathPrefix(language) || "/"}${directionQuery}`;
-};
+// The path of the home page, e.g. / or /en/departures
+const getHomePath = (direction: Direction, language: Language) =>
+  direction === "departures"
+    ? `${getPathPrefix(language)}/departures`
+    : getPathPrefix(language) || "/";
 
 // The canonical path of an airport page, e.g. /en/airports/ARN/departures/terminal/5
 export const getAirportPath = (

@@ -33,9 +33,7 @@ describe("SitemapController", () => {
   test("includes home page in both directions", () => {
     const { body } = render();
     expect(body).toContain("<loc>https://ankomster.nu/</loc>");
-    expect(body).toContain(
-      "<loc>https://ankomster.nu/?direction=departures</loc>",
-    );
+    expect(body).toContain("<loc>https://ankomster.nu/departures</loc>");
   });
 
   test("includes each airport in both directions", () => {
@@ -65,9 +63,7 @@ describe("SitemapController", () => {
   test("includes every page in English too", () => {
     const { body } = render();
     expect(body).toContain("<loc>https://ankomster.nu/en</loc>");
-    expect(body).toContain(
-      "<loc>https://ankomster.nu/en?direction=departures</loc>",
-    );
+    expect(body).toContain("<loc>https://ankomster.nu/en/departures</loc>");
     expect(body).toContain("<loc>https://ankomster.nu/en/airports/GOT</loc>");
     expect(body).toContain(
       "<loc>https://ankomster.nu/en/airports/ARN/departures/terminal/5</loc>",

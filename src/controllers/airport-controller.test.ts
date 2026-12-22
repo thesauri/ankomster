@@ -316,3 +316,52 @@ const getTemporarySqliteFilePath = async () => {
   );
   return join(randomTmpDirectory, "db.sqlite3");
 };
+
+describe("start page", () => {
+  const renderStartPage = async (request: Record<string, unknown>) => {
+    const response = {
+      setHeader: vi.fn(),
+      render: vi.fn(),
+      redirect: vi.fn(),
+    } as unknown as Response;
+    new AirportController(
+      new SqliteSwedaviaFlightsCache(await getTemporarySqliteFilePath()),
+      new ErrorController(),
+    ).all({ baseUrl: "", query: {}, ...request } as unknown as Request, response);
+    return response;
+  };
+
+  test.each([
+    ["", "/", "arrivals", "https://ankomster.nu/"],
+    ["", "/departures", "departures", "https://ankomster.nu/departures"],
+    ["/en", "/", "arrivals", "https://ankomster.nu/en"],
+    ["/en", "/departures", "departures", "https://ankomster.nu/en/departures"],
+  ])(
+    "shows %s%s with the %s",
+    async (baseUrl, path, direction, canonicalUrl) => {
+      const response = await renderStartPage({ baseUrl, path });
+
+      expect(response.render).toHaveBeenCalledWith(
+        "index",
+        expect.objectContaining({ direction, canonicalUrl }),
+      );
+    },
+  );
+
+  test.each([
+    ["", "/departures"],
+    ["/en", "/en/departures"],
+  ])(
+    "redirects the old departures URL under '%s' to %s",
+    async (baseUrl, location) => {
+      const response = await renderStartPage({
+        baseUrl,
+        path: "/",
+        query: { direction: "departures" },
+      });
+
+      expect(response.redirect).toHaveBeenCalledWith(301, location);
+      expect(response.render).not.toHaveBeenCalled();
+    },
+  );
+});

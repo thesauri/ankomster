@@ -40,6 +40,7 @@ app.get("/robots.txt", robotsController.get);
 // The same pages in Swedish and, under /en, in English
 const pages = express.Router();
 pages.get("/", airportController.all);
+pages.get("/departures", airportController.all);
 pages.get("/airports/:iataCode", airportController.get);
 pages.get("/airports/:iataCode/flights", airportController.flights);
 pages.get("/airports/:iataCode/:direction", airportController.get);
