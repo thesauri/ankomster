@@ -9,6 +9,7 @@ RUN npm ci --omit=optional
 
 COPY src/ ./src/
 COPY views/ ./views/
+COPY public/ ./public/
 
 RUN npm run build
 

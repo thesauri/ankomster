@@ -1,4 +1,5 @@
 import compression from "compression";
+import { join } from "node:path";
 import express, { NextFunction, Request, Response } from "express";
 import pinoHttp from "pino-http";
 import { logger } from "./utils/logger.js";
@@ -33,6 +34,11 @@ app.use(compression());
 
 app.use(redirectionController.redirectWwwwSubdomain);
 app.use(redirectionController.redirectLegacyAirportUrls);
+
+// Icons and other files that rarely change, from public/ next to src/ and build/
+app.use(
+  express.static(join(import.meta.dirname, "..", "public"), { maxAge: "7d" }),
+);
 
 app.get("/sitemap.xml", sitemapController.get);
 app.get("/robots.txt", robotsController.get);

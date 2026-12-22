@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A yellow split-flap tile, like on the departure boards, with a navy A -->
+  <rect width="64" height="64" rx="12" fill="#0f1a41"/>
+  <rect x="9" y="7" width="46" height="50" rx="6" fill="#e8e445"/>
+  <path fill="#0f1a41" fill-rule="evenodd" d="M20 50 28.5 14h7L44 50h-7l-2-8.5h-6L27 50Zm10.3-14.5h3.4L32 27.5Z"/>
+  <!-- The split between the two halves of the flap, and its hinges -->
+  <rect x="9" y="30.8" width="46" height="2.4" fill="#0f1a41"/>
+  <rect x="8" y="28.5" width="3.5" height="7" rx="1" fill="#0f1a41"/>
+  <rect x="52.5" y="28.5" width="3.5" height="7" rx="1" fill="#0f1a41"/>
+</svg>
