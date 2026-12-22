@@ -157,7 +157,10 @@
             <a href="<%= oldFlights.href %>"><%= t.showEarlierFlights %></a>
         <% } %>
     </nav>
-    <div id="flights" data-refresh-url="<%= refreshFlightsUrl %>">
+    <%# data-nosnippet: search engines still index the flights, but describe the page with
+        the meta description instead of quoting rows that are outdated by the time anyone
+        reads them %>
+    <div id="flights" data-refresh-url="<%= refreshFlightsUrl %>" data-nosnippet>
         <%- include('./partials/flights.ejs'); %>
     </div>
 </div>

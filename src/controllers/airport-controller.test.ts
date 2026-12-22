@@ -147,6 +147,8 @@ describe("terminal pages", () => {
     const [, locals] = vi.mocked(response.render).mock.calls[0];
     expect(locals).toMatchObject({
       canonicalUrl: "https://ankomster.nu/airports/ARN/terminal/5",
+      metaDescription:
+        "Ankomster till Stockholm Arlanda terminal 5 idag och imorgon, live med bagageband och förseningar. Uppdateras varje minut, utan annonser.",
       pageTitle:
         "Ankommande flyg Arlanda terminal 5 – idag och imorgon | ankomster.nu",
       refreshFlightsUrl:
@@ -243,6 +245,8 @@ describe("English pages", () => {
       pageTitle:
         "Arlanda Airport Arrivals (ARN) – Today & Tomorrow | ankomster.nu",
       canonicalUrl: "https://ankomster.nu/en/airports/ARN",
+      metaDescription:
+        "Live arrivals at Stockholm Arlanda (ARN) today and tomorrow, with terminal, baggage belt and delays. Updated every minute, no ads.",
       refreshFlightsUrl: "/en/airports/ARN/flights?direction=arrivals&filter=all",
       homeHref: "/en",
       switchDirection: {

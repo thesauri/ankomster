@@ -392,6 +392,8 @@ const getPageTitle = (
     : `${strings.sv[direction]} ${airportShortName} (${iataCode}) – idag och imorgon | ankomster.nu`;
 };
 
+// Says what the page shows, in the words people search with, so that search engines
+// show it under the title rather than a few stale rows from the flights table
 const getMetaDescription = (
   iataCode: SwedaviaAirports,
   airportName: string,
@@ -399,32 +401,33 @@ const getMetaDescription = (
   terminal: string | undefined,
   language: Language,
 ) => {
+  const place = terminal
+    ? `${airportName} terminal ${terminal}`
+    : `${airportName} (${iataCode})`;
+  // The terminal is only worth mentioning at airports with several of them
+  const showsTerminal =
+    terminal === undefined &&
+    SwedaviaAirports.getTerminals(iataCode).length > 0;
   if (language === "en") {
+    const details = [
+      ...(showsTerminal ? ["terminal"] : []),
+      direction === "arrivals" ? "baggage belt" : "gate",
+    ].join(", ");
     const flights =
       direction === "arrivals"
-        ? `Arriving flights at ${airportName}`
-        : `Departing flights from ${airportName}`;
-    if (terminal) {
-      const details = direction === "arrivals" ? "baggage belts" : "gates";
-      return `${flights} terminal ${terminal} today and tomorrow, with ${details} and live status. Updated automatically – no ads.`;
-    }
-    if (iataCode === "ARN") {
-      return `${flights} (ARN) today and tomorrow, all terminals including terminal 5. Updated automatically – no ads.`;
-    }
-    const times = direction === "arrivals" ? "arrival" : "departure";
-    return `${flights} (${iataCode}) today and tomorrow. Updated automatically – live ${times} times, no ads.`;
+        ? `Live arrivals at ${place}`
+        : `Live departures from ${place}`;
+    return `${flights} today and tomorrow, with ${details} and delays. Updated every minute, no ads.`;
   }
-  const flightWord = direction === "arrivals" ? "Ankommande" : "Avgående";
-  const preposition = direction === "arrivals" ? "till" : "från";
-  const timesWord = direction === "arrivals" ? "ankomsttider" : "avgångstider";
-  if (terminal) {
-    const detailsWord = direction === "arrivals" ? "bagageband" : "gate";
-    return `${flightWord} flyg ${preposition} ${airportName} terminal ${terminal} idag och imorgon, med ${detailsWord} och status. Uppdateras automatiskt – utan annonser.`;
-  }
-  if (iataCode === "ARN") {
-    return `${flightWord} flyg ${preposition} Stockholm Arlanda (ARN) idag och imorgon, alla terminaler inkl. terminal 5. Uppdateras automatiskt – utan annonser.`;
-  }
-  return `${flightWord} flyg ${preposition} ${airportName} (${iataCode}) idag och imorgon. Uppdateras automatiskt – live ${timesWord} utan annonser.`;
+  const details = [
+    ...(showsTerminal ? ["terminal"] : []),
+    direction === "arrivals" ? "bagageband" : "gate",
+  ].join(", ");
+  const flights =
+    direction === "arrivals"
+      ? `Ankomster till ${place}`
+      : `Avgångar från ${place}`;
+  return `${flights} idag och imorgon, live med ${details} och förseningar. Uppdateras varje minut, utan annonser.`;
 };
 
 // The path of the home page, e.g. /en?direction=departures
