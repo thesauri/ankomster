@@ -23,7 +23,7 @@ describe("get", () => {
     } as unknown as Response;
     airportController.get({} as Request, response);
     expect(response.status).toHaveBeenCalledWith(404);
-    expect(response.render).toHaveBeenCalledWith("404");
+    expect(response.render).toHaveBeenCalledWith("404", expect.anything());
   });
 
   test("renders an empty page if no flights are missing from the cache", async () => {
@@ -193,7 +193,7 @@ describe("terminal pages", () => {
     const response = await renderAirportPage({ iataCode, terminal });
 
     expect(response.status).toHaveBeenCalledWith(404);
-    expect(response.render).toHaveBeenCalledWith("404");
+    expect(response.render).toHaveBeenCalledWith("404", expect.anything());
   });
 });
 

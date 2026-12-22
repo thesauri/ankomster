@@ -1,3 +1,4 @@
+<%# Each part is kept on one line, so that narrow screens only wrap between the parts %>
 <footer>
-    <p>&copy; 2024 Walter Berggren. <%= typeof t !== 'undefined' ? t.improveMe : 'Förbättra mig på' %> <a href="https://github.com/thesauri/ankomster">GitHub</a>.</p>
+    <p><span>ankomster.nu</span> · <span><%= t.flightDataFrom %></span> · <a href="https://github.com/thesauri/ankomster"><%= t.sourceCode %></a> · <a href="mailto:hej@ankomster.nu"><%= t.contact %></a></p>
 </footer>
