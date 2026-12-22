@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="<%= language %>">
 <head>
     <%- include('./partials/head'); %>
     <%- include('./partials/reset'); %>
     <%- include('./partials/styles'); %>
-    <title>Ett oväntat fel inträffade • ankomster.nu</title>
+    <title><%= t.unexpectedError.title %></title>
 </head>
 <body>
 <div class="container">
-    <h1>Ankomster</h1>
-    <p>Ett oväntat fel inträffade och flyginformationen kunde inte laddas. Skicka gärna ett e-post till <a href="mailto:bugg@ankomster.nu">bugg@ankomster.nu</a> och förklara vad du försökte göra. Prova också att <a href="/">gå tillbaka till startsidan</a>.</p>
+    <h1><%= t.arrivals %></h1>
+    <p><%= t.unexpectedError.text %> <a href="mailto:bugg@ankomster.nu">bugg@ankomster.nu</a> <%= t.unexpectedError.explain %> <a href="<%= homeHref %>"><%= t.backToStart %></a>.</p>
 
     <%- include('partials/footer'); %>
 </div>

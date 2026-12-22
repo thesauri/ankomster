@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="<%= language %>">
 <head>
     <%- include('./partials/head'); %>
     <%- include('./partials/reset'); %>
     <%- include('./partials/styles'); %>
-    <title>Flygplatsen kunde inte hittas • ankomster.nu</title>
+    <title><%= t.notFound.title %></title>
 </head>
 <body>
 <div class="container">
-    <h1>Ankomster</h1>
-    <p>Flygplatsen kunde inte hittas. <a href="/">Gå tillbaka till startsidan</a></p>
+    <h1><%= t.arrivals %></h1>
+    <p><%= t.notFound.text %> <a href="<%= homeHref %>"><%= t.backToStart.charAt(0).toUpperCase() + t.backToStart.slice(1) %></a></p>
 
     <%- include('partials/footer'); %>
 </div>
